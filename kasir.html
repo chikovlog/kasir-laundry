@@ -3,86 +3,316 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Kasir Mesin Laundry</title>
+    <title>Sistem Kasir Laundry Multi-Outlet</title>
     <style>
         body { 
-            font-family: Arial, sans-serif; 
-            padding: 20px; 
-            max-width: 400px; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 15px; 
+            max-width: 500px; 
             margin: auto; 
-            background-color: #f4f7f6; 
+            background-color: #f0f4f8; 
+            color: #333;
         }
         .card { 
             background: white; 
             padding: 20px; 
-            border-radius: 8px; 
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1); 
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+            margin-bottom: 20px;
         }
-        h2 { text-align: center; color: #333; }
-        label { font-weight: bold; margin-top: 10px; display: block; }
+        h2, h3 { text-align: center; color: #1a73e8; margin-top: 0; }
+        label { font-weight: bold; margin-top: 12px; display: block; font-size: 14px; }
         select, input, button { 
             width: 100%; 
-            padding: 10px; 
-            margin-top: 5px; 
-            border-radius: 5px; 
-            border: 1px solid #ccc; 
+            padding: 12px; 
+            margin-top: 6px; 
+            border-radius: 8px; 
+            border: 1px solid #cbd5e1; 
             box-sizing: border-box; 
+            font-size: 14px;
         }
-        button { 
-            background-color: #007bff; 
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26,115,232,0.1);
+        }
+        .btn-add {
+            background-color: #34a853;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-add:hover { background-color: #2d8e47; }
+        .btn-checkout { 
+            background-color: #1a73e8; 
             color: white; 
             border: none; 
             font-weight: bold; 
             cursor: pointer; 
-            margin-top: 15px; 
+            margin-top: 15px;
         }
-        button:hover { background-color: #0056b3; }
-        .result { 
-            margin-top: 20px; 
-            padding: 15px; 
-            background-color: #e9ecef; 
-            border-radius: 5px; 
-            text-align: center; 
-            font-size: 1.2em; 
-            font-weight: bold; 
+        .btn-checkout:hover { background-color: #155cb4; }
+        
+        /* Tabel Keranjang */
+        .table-container { margin-top: 15px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+        th { background-color: #f8fafc; color: #64748b; }
+        .btn-delete { background: #ea4335; color: white; padding: 4px 8px; font-size: 11px; border-radius: 4px; border: none; cursor: pointer; width: auto; margin: 0; }
+        
+        /* Ringkasan & Struk */
+        .summary-box {
+            background-color: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #1a73e8;
+        }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .total-highlight { font-size: 18px; font-weight: bold; color: #1a73e8; }
+        
+        .struk-area {
+            background: #fff;
+            border: 2px dashed #cbd5e1;
+            padding: 20px;
+            margin-top: 25px;
+            border-radius: 4px;
+            display: none;
+            font-family: 'Courier New', Courier, monospace;
         }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h2>Kasir Mesin Laundry</h2>
+    <h2>Kasir Laundry PRO</h2>
     
-    <label for="namaPelanggan">Nama Pelanggan:</label>
-    <input type="text" id="namaPelanggan" placeholder="Masukkan nama...">
-
-    <label for="layanan">Pilih Layanan:</label>
-    <select id="layanan">
-        <option value="6000">Cuci Komplit (Rp 6.000/kg)</option>
-        <option value="4000">Hanya Setrika (Rp 4.000/kg)</option>
-        <option value="50000">Cuci Bedcover (Rp 50.000/pcs)</option>
-        <option value="15000">Cuci Karpet (Rp 15.000/m2)</option>
+    <label for="outlet">Cabang Operasional:</label>
+    <select id="outlet">
+        <option value="Kenzo Mesin Laundry">Kenzo Mesin Laundry</option>
+        <option value="Vinsky Laundry">Vinsky Laundry</option>
+        <option value="Sun Laundry">Sun Laundry</option>
+        <option value="Asmaja Laundry">Asmaja Laundry</option>
     </select>
 
-    <label for="jumlah">Berat (Kg) / Luas (m2) / Pcs:</label>
-    <input type="number" id="jumlah" min="1" value="1" placeholder="Masukkan jumlah...">
+    <label for="namaPelanggan">Nama Pelanggan:</label>
+    <input type="text" id="namaPelanggan" placeholder="Masukkan nama pelanggan...">
 
-    <button onclick="hitungTotal()">Hitung Total</button>
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
 
-    <div class="result" id="totalHarga">Total: Rp 0</div>
+    <h3>+ Tambah Item Cucian</h3>
+    
+    <label for="layanan">Jenis Layanan:</label>
+    <select id="layanan">
+        <option value="Cuci Komplit|6000|kg">Cuci Komplit (Rp 6.000/kg)</option>
+        <option value="Hanya Setrika|4000|kg">Hanya Setrika (Rp 4.000/kg)</option>
+        <option value="Cuci Bedcover|50000|pcs">Cuci Bedcover (Rp 50.000/pcs)</option>
+        <option value="Cuci Karpet|15000|m2">Cuci Karpet (Rp 15.000/m2)</option>
+    </select>
+
+    <label for="jumlah">Jumlah (Kg / Pcs / m2):</label>
+    <input type="number" id="jumlah" min="0.1" step="0.1" value="1">
+
+    <button class="btn-add" onclick="tambahItem()">Masukkan ke Keranjang</button>
 </div>
 
+<div class="card">
+    <h3>🛒 Keranjang Pesanan</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Layanan</th>
+                    <th>Qty</th>
+                    <th>Subtotal</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="isiKeranjang">
+                </tbody>
+        </table>
+    </div>
+
+    <div class="summary-box">
+        <div class="summary-row total-highlight">
+            <span>Total Tagihan:</span>
+            <span id="txtTotal">Rp 0</span>
+        </div>
+        
+        <label for="metodeBayar">Metode Pembayaran:</label>
+        <select id="metodeBayar">
+            <option value="Tunai">Tunai / Cash</option>
+            <option value="QRIS">QRIS / E-Wallet</option>
+            <option value="Transfer">Transfer Bank</option>
+        </select>
+
+        <label for="uangBayar">Uang yang Diterima (Rp):</label>
+        <input type="number" id="uangBayar" placeholder="0" oninput="hitungKembalian()">
+
+        <div class="summary-row" style="margin-top: 12px; font-weight: bold;">
+            <span>Kembalian:</span>
+            <span id="txtKembalian">Rp 0</span>
+        </div>
+    </div>
+
+    <button class="btn-checkout" onclick="selesaikanTransaksi()">Selesaikan & Cetak Struk</button>
+</div>
+
+<div class="struk-area" id="strukDigital">
+    </div>
+
 <script>
-    function hitungTotal() {
-        // Mengambil nilai dari input
-        let harga = document.getElementById("layanan").value;
-        let jumlah = document.getElementById("jumlah").value;
+    let keranjang = [];
+    let totalTagihan = 0;
+
+    function tambahItem() {
+        let pelanggan = document.getElementById("namaPelanggan").value.trim();
+        if (pelanggan === "") {
+            alert("Harap isi nama pelanggan terlebih dahulu!");
+            return;
+        }
+
+        let infoLayanan = document.getElementById("layanan").value.split("|");
+        let namaLayanan = infoLayanan[0];
+        let hargaLayanan = parseInt(infoLayanan[1]);
+        let satuan = infoLayanan[2];
+        let qty = parseFloat(document.getElementById("jumlah").value);
+
+        if (qty <= 0 || isNaN(qty)) {
+            alert("Jumlah item harus lebih dari 0!");
+            return;
+        }
+
+        let subtotal = hargaLayanan * qty;
+
+        // Masukkan data ke array keranjang
+        keranjang.push({
+            layanan: namaLayanan,
+            harga: hargaLayanan,
+            qty: qty,
+            satuan: satuan,
+            subtotal: subtotal
+        });
+
+        perbaruiTabelKeranjang();
+    }
+
+    function perbaruiTabelKeranjang() {
+        let HTMLTabel = "";
+        totalTagihan = 0;
+
+        keranjang.forEach((item, index) => {
+            totalTagihan += item.subtotal;
+            HTMLTabel += `
+                <tr>
+                    <td>${item.layanan}</td>
+                    <td>${item.qty} ${item.satuan}</td>
+                    <td>Rp ${item.subtotal.toLocaleString('id-ID')}</td>
+                    <td><button class="btn-delete" onclick="hapusItem(${index})">Hapus</button></td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("isiKeranjang").innerHTML = HTMLTabel;
+        document.getElementById("txtTotal").innerText = "Rp " + totalTagihan.toLocaleString('id-ID');
+        hitungKembalian();
+    }
+
+    function hapusItem(index) {
+        keranjang.splice(index, 1);
+        perbaruiTabelKeranjang();
+    }
+
+    function hitungKembalian() {
+        let uangBayar = parseInt(document.getElementById("uangBayar").value) || 0;
+        let kembalian = uangBayar - totalTagihan;
+
+        if (kembalian < 0) {
+            document.getElementById("txtKembalian").innerText = "Uang kurang: Rp " + Math.abs(kembalian).toLocaleString('id-ID');
+            document.getElementById("txtKembalian").style.color = "#ea4335";
+        } else {
+            document.getElementById("txtKembalian").innerText = "Rp " + kembalian.toLocaleString('id-ID');
+            document.getElementById("txtKembalian").style.color = "#34a853";
+        }
+    }
+
+    function selesaikanTransaksi() {
+        if (keranjang.length === 0) {
+            alert("Keranjang masih kosong!");
+            return;
+        }
+
+        let uangBayar = parseInt(document.getElementById("uangBayar").value) || 0;
+        if (uangBayar < totalTagihan) {
+            alert("Pembayaran belum mencukupi total tagihan!");
+            return;
+        }
+
+        let outlet = document.getElementById("outlet").value;
+        let pelanggan = document.getElementById("namaPelanggan").value;
+        let metode = document.getElementById("metodeBayar").value;
+        let kembalian = uangBayar - totalTagihan;
+        let waktu = new Date().toLocaleString('id-ID');
+
+        // Merakit Struk Text ala Printer Kasir Thermal
+        let teksStruk = `
+            <div style="text-align:center; font-weight:bold; margin-bottom:10px;">
+                ${outlet}<br>
+                *** NOTA DIGITAL ***
+            </div>
+            <div>
+                Waktu  : ${waktu}<br>
+                Pelanggan: ${pelanggan}<br>
+                Metode : ${metode}<br>
+            </div>
+            <hr style="border:0; border-top:1px dashed #333; margin:10px 0;">
+        `;
+
+        keranjang.forEach(item => {
+            teksStruk += `
+                <div style="display:flex; justify-content:space-between;">
+                    <span>${item.layanan} (${item.qty} ${item.satuan})</span>
+                    <span>Rp ${item.subtotal.toLocaleString('id-ID')}</span>
+                </div>
+            `;
+        });
+
+        teksStruk += `
+            <hr style="border:0; border-top:1px dashed #333; margin:10px 0;">
+            <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                <span>Total Akhir :</span>
+                <span>Rp ${totalTagihan.toLocaleString('id-ID')}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span>Uang Bayar  :</span>
+                <span>Rp ${uangBayar.toLocaleString('id-ID')}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span>Kembalian   :</span>
+                <span>Rp ${kembalian.toLocaleString('id-ID')}</span>
+            </div>
+            <hr style="border:0; border-top:1px dashed #333; margin:10px 0;">
+            <div style="text-align:center; font-style:italic; font-size:12px; margin-top:10px;">
+                Terima Kasih Atas Kepercayaan Anda!<br>
+                Pakaian Bersih, Pikiran Jernih.
+            </div>
+        `;
+
+        let areaStruk = document.getElementById("strukDigital");
+        areaStruk.innerHTML = teksStruk;
+        areaStruk.style.display = "block";
         
-        // Kalkulasi matematika dasar
-        let total = parseInt(harga) * parseFloat(jumlah);
-        
-        // Menampilkan hasil dengan format Rupiah
-        document.getElementById("totalHarga").innerText = "Total: Rp " + total.toLocaleString('id-ID');
+        // Scroll otomatis ke tampilan struk
+        areaStruk.scrollIntoView({ behavior: 'smooth' });
+
+        // Reset Form untuk transaksi berikutnya
+        keranjang = [];
+        totalTagihan = 0;
+        document.getElementById("namaPelanggan").value = "";
+        document.getElementById("uangBayar").value = "";
+        document.getElementById("isiKeranjang").innerHTML = "";
+        document.getElementById("txtTotal").innerText = "Rp 0";
     }
 </script>
 
