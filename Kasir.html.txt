@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kasir Mesin Laundry</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            max-width: 400px; 
+            margin: auto; 
+            background-color: #f4f7f6; 
+        }
+        .card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); 
+        }
+        h2 { text-align: center; color: #333; }
+        label { font-weight: bold; margin-top: 10px; display: block; }
+        select, input, button { 
+            width: 100%; 
+            padding: 10px; 
+            margin-top: 5px; 
+            border-radius: 5px; 
+            border: 1px solid #ccc; 
+            box-sizing: border-box; 
+        }
+        button { 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 15px; 
+        }
+        button:hover { background-color: #0056b3; }
+        .result { 
+            margin-top: 20px; 
+            padding: 15px; 
+            background-color: #e9ecef; 
+            border-radius: 5px; 
+            text-align: center; 
+            font-size: 1.2em; 
+            font-weight: bold; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Kasir Mesin Laundry</h2>
+    
+    <label for="namaPelanggan">Nama Pelanggan:</label>
+    <input type="text" id="namaPelanggan" placeholder="Masukkan nama...">
+
+    <label for="layanan">Pilih Layanan:</label>
+    <select id="layanan">
+        <option value="6000">Cuci Komplit (Rp 6.000/kg)</option>
+        <option value="4000">Hanya Setrika (Rp 4.000/kg)</option>
+        <option value="50000">Cuci Bedcover (Rp 50.000/pcs)</option>
+        <option value="15000">Cuci Karpet (Rp 15.000/m2)</option>
+    </select>
+
+    <label for="jumlah">Berat (Kg) / Luas (m2) / Pcs:</label>
+    <input type="number" id="jumlah" min="1" value="1" placeholder="Masukkan jumlah...">
+
+    <button onclick="hitungTotal()">Hitung Total</button>
+
+    <div class="result" id="totalHarga">Total: Rp 0</div>
+</div>
+
+<script>
+    function hitungTotal() {
+        // Mengambil nilai dari input
+        let harga = document.getElementById("layanan").value;
+        let jumlah = document.getElementById("jumlah").value;
+        
+        // Kalkulasi matematika dasar
+        let total = parseInt(harga) * parseFloat(jumlah);
+        
+        // Menampilkan hasil dengan format Rupiah
+        document.getElementById("totalHarga").innerText = "Total: Rp " + total.toLocaleString('id-ID');
+    }
+</script>
+
+</body>
+</html>
